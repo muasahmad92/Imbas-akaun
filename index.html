@@ -1,0 +1,448 @@
+<!doctype html>
+<html lang="ms"><title>Imbas Akaun • Excel</title><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#174535">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" href="./icon-192.png">
+<link rel="apple-touch-icon" href="./icon-192.png">
+<script src="install.js" defer></script>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f6f7f1;color:#143c32;font:16px system-ui,sans-serif}main{max-width:520px;margin:auto;padding:24px 18px}header,.row,button,label,.entry{display:flex;align-items:center;gap:10px}header,.entry{justify-content:space-between}strong{font-size:23px;letter-spacing:-1px}svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}header svg{background:#174535;color:#cefc84;padding:6px;width:36px;height:36px;border-radius:11px}small,#mode{font-size:13px;color:#557167}#mode{background:#e5eddf;padding:7px 11px;border-radius:25px}h1{font-size:29px;letter-spacing:-1px;margin:30px 0 5px}p{margin:0 0 20px;color:#557167;font-size:14px}
+#panel{position:relative;background:radial-gradient(ellipse,#245347,#0c2c25);border-radius:24px;overflow:hidden;aspect-ratio:1.39;color:#d5ff92;display:grid;place-items:center}
+#reader,#reader video{position:absolute!important;inset:0;width:100%!important;height:100%!important;object-fit:cover}
+#frame{position:absolute;width:78%;height:60%;background:linear-gradient(currentColor,currentColor) center/100% 1px no-repeat;pointer-events:none}
+#frame i{position:absolute;inset:0 auto auto 0;width:30px;height:30px;border:3px solid;border-width:3px 0 0 3px;border-radius:13px 0 0}
+#frame i:nth-child(2){left:auto;right:0;transform:rotate(90deg)}#frame i:nth-child(3){top:auto;bottom:0;transform:rotate(-90deg)}#frame i:last-child{inset:auto 0 0 auto;transform:rotate(180deg)}
+#bars{width:40%;height:26%;opacity:.52;background:repeating-linear-gradient(90deg,#e5f8e9 0 3px,transparent 3px 6px,#e5f8e9 6px 7px,transparent 7px 11px,#e5f8e9 11px 17px,transparent 17px 21px,#e5f8e9 21px 23px,transparent 23px 26px)}
+#hint{position:absolute;bottom:6%;font-size:13px;color:white;text-shadow:0 1px 4px black}
+button,label,input{font:inherit;border:1px solid #d5e0d5;background:white;color:inherit;border-radius:14px;padding:13px;min-width:0}button,label{cursor:pointer;justify-content:center;font-weight:600;font-size:14px;flex:1}button:disabled{opacity:.55}#camera{margin:14px 0 10px;background:#c1f67c;border:none;width:100%;padding:16px;font-size:16px}form{margin-top:10px}input{flex:3;width:65%}form button{background:#164536;color:white}h2{font-size:18px;margin:26px 0 8px}.entry{padding:13px 0;border-bottom:1px solid #dde5da}.entry div{white-space:pre-wrap;min-width:0;overflow-wrap:anywhere;flex:1}.entry small{display:block;margin-top:4px}.entry span{font-size:13px}#message{margin:12px 0;color:#86501a;overflow-wrap:anywhere} [hidden]{display:none!important}
+#columns{display:flex;gap:10px;font-size:13px;font-weight:600;color:#507267;margin-top:16px}
+#columns span,.entry>div{flex:1;min-width:0}
+.entry select,.entry input{width:100%;border-radius:10px;padding:10px 7px;font-size:14px;color:inherit;border:1px solid #c8daca;background:white;min-height:44px}
+.entry .choice{position:relative;display:flex;align-items:center;justify-content:space-between;gap:4px;border-radius:10px;border:1px solid #c8daca;background:white;padding:9px;min-height:44px}
+.entry .choice span{font-size:14px}
+.entry .choice::after{content:"";width:6px;height:6px;border:solid #376757;border-width:0 2px 2px 0;transform:rotate(45deg);margin:0 3px 4px;flex-shrink:0}
+.entry .choice.filled{background:#e5f1df;border-color:#b1d4a8}
+.entry .choice:focus-within{outline:2px solid #116641}
+.entry .choice select{position:absolute;inset:0;height:100%;opacity:0;cursor:pointer}
+.entry input{margin-top:6px;font-size:16px}
+.entry:focus-within{background:#edf3e6}
+#message button{display:inline-block;padding:6px 10px;color:#174535;font-weight:600}
+#message:not(:empty){background:#fff2d8;border-radius:10px;padding:10px}
+button.remove{color:#a12c24;border:0;background:transparent;padding:0 10px;min-height:44px;margin:2px 0 -8px -10px;gap:6px}
+.remove svg{width:17px;height:17px}
+dialog{border:0;border-radius:20px;color:inherit;width:min(92%,390px);padding:22px;box-shadow:0 14px 48px #1233}
+dialog::backdrop{background:#06241dcc}
+dialog h2{margin:0 0 12px;font-size:21px}
+#targetCode{white-space:pre-wrap;overflow-wrap:anywhere;max-height:32vh;overflow:auto;background:#f1f5ee;padding:12px;border-radius:10px;font-weight:600;margin-bottom:14px}
+#confirmRemove{background:#a12c24;color:white;border-color:#a12c24}
+header .tools{display:flex;gap:5px}header .tools button{padding:10px 9px;min-height:44px;font-size:13px;border-radius:12px}
+#publicURL{width:100%;margin-bottom:12px}dialog p{line-height:1.55}
+@media(max-width:370px){header strong{font-size:19px}header .row{gap:5px}header .tools button{padding:10px 6px}}
+#scannerControls{padding:0;margin:0;min-width:0;border:0}
+#storageStatus{font-size:14px;font-weight:600;color:#165a3e;margin:12px 0}
+#storageStatus.error{color:#9e3022;background:#fff0dc;padding:10px;border-radius:10px}
+#clear{margin:25px auto 0;color:#a12c24;border-color:#e4c4bf}
+#clearWord,#backup{width:100%;margin-bottom:14px}
+#backup{color:white;background:#116641}
+#confirmClear{color:white;background:#a12c24}
+#clearDialog label{display:block;padding:0;margin-bottom:8px;border:0}
+</style>
+<main>
+<header><div class="row"><svg viewBox="0 0 24 24"><path d="M3 8V3h5m8 0h5v5M3 16v5h5m8 0h5v-5M7 8v8m4-8v8m5-8v8"/></svg><strong>Imbas Akaun</strong></div><div class="tools"><button id="install">Pasang</button><button id="share">Kongsi</button></div></header>
+<h1>Surat dikembalikan</h1><p id="intro">Imbas akaun dan pilih sebab pemulangan di sebelahnya. Akaun yang sudah ada dalam sejarah tidak akan direkod dua kali.</p>
+<fieldset id="scannerControls" disabled><div id="panel"><div id="bars"></div><div id="reader"></div><div id="frame"><i></i><i></i><i></i><i></i></div><div id="hint">Kamera belum aktif</div></div>
+<button id="snap" style="width:100%;margin-top:14px;background:#164536;color:white">Ambil foto kod</button>
+<input hidden type="file" accept="image/*" capture="environment" id="capture">
+<div id="photoReader" style="width:900px;position:fixed;right:110%"></div>
+<button id="camera"><svg viewBox="0 0 24 24"><path d="M3 6h4l2-3h6l2 3h4v14H3z"/><circle cx="12" cy="13" r="4"/></svg><span id="action">Buka kamera</span></button>
+<div class="row"><button id="photo"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="m4 18 5-5 3 3 4-5 5 6"/><circle cx="9" cy="8" r="1"/></svg>Galeri</button><input hidden type="file" accept="image/*" id="file"><button id="manual"><svg viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M6 10h.1m4 0h.1m4 0h.1m4 0h.1M8 15h8"/></svg>Taip teks</button></div>
+<form class="row" hidden><input required maxlength="32767" placeholder="Teks atau nombor" aria-label="Teks atau nombor" autocomplete="off" id="code"><button>Rekod</button></form>
+</fieldset>
+<p id="storageStatus" role="status">Memuatkan sejarah…</p>
+<p id="message" role="status"></p><button id="save" style="width:100%;background:#116641;color:white">Simpan Excel</button>
+<p id="notice" role="status" style="margin:8px 0">Simpan salinan Excel secara berkala untuk sandaran.</p>
+<a hidden id="download" style="color:#116641">Muat turun semula</a>
+<h2>Sejarah · <span id="count">0</span></h2><div id="columns" hidden><span>No. akaun / teks</span><span>Sebab pemulangan</span></div><div id="history"></div><button hidden id="more">Papar lagi</button>
+<button hidden id="clear">Padam semua sejarah</button>
+<p style="margin-top:14px">Sejarah disimpan dalam pelayar ini sahaja. Elakkan mod peribadi. Memadam data laman atau kehilangan telefon boleh menyebabkan rekod hilang.</p>
+</main>
+<dialog id="clearDialog" aria-labelledby="clearTitle">
+ <h2 id="clearTitle">Padam semua sejarah?</h2>
+ <p>Semua <strong id="clearCount"></strong> rekod dan sebab pemulangan dalam pelayar ini akan dipadam. Tindakan ini tidak boleh dibatalkan. Fail Excel yang sudah dimuat turun kekal.</p>
+ <button id="backup">Simpan Excel dahulu</button>
+ <label for="clearWord">Taip PADAM untuk mengesahkan</label>
+ <input autocomplete="off" id="clearWord" maxlength="5">
+ <div class="row"><button id="cancelClear" autofocus>Batal</button><button id="confirmClear" disabled>Padam semua</button></div>
+</dialog>
+<dialog id="installHelp" aria-labelledby="installHeading">
+<h2 id="installHeading">Tambah ke skrin utama</h2>
+<p><b>Android</b> · Buka pautan di Chrome. Tekan ⋮ dan pilih <b>Tambah pada skrin utama</b> (Add to Home screen), kemudian <b>Pasang</b> atau <b>Cipta pintasan</b>.</p>
+<p><b>iPhone</b> · Buka pautan di Safari. Tekan Kongsi, pilih <b>Add to Home Screen</b> dan tekan <b>Add</b>.</p>
+<p>Simpan rekod ke Excel sebelum beralih ke aplikasi pada skrin utama. Storan aplikasi dan pelayar mungkin berbeza.</p>
+<button onclick="this.closest('dialog').close()">Tutup</button></dialog>
+<dialog id="shareHelp" aria-labelledby="shareHeading">
+<h2 id="shareHeading">Kongsi aplikasi</h2>
+<p>Hantar pautan ini kepada kawan anda. Rekod imbasan anda kekal pada peranti ini.</p>
+<input id="publicURL" aria-label="Pautan aplikasi" readonly>
+<div class="row"><button onclick="this.closest('dialog').close()">Tutup</button><button id="copy">Salin pautan</button></div>
+</dialog>
+<dialog id="removeDialog" aria-labelledby="removeTitle" aria-describedby="targetCode removeNote">
+ <h2 id="removeTitle">Padam rekod ini?</h2>
+ <div id="targetCode"></div>
+ <p id="removeNote">Nombor akaun dan sebab pemulangan akan dipadam daripada sejarah. Fail Excel terdahulu kekal seperti asal.</p>
+ <div class="row"><button autofocus id="cancelRemove">Batal</button><button id="confirmRemove">Ya, padam</button></div>
+</dialog>
+<script src="history.js"></script>
+<script src="vendor/html5-qrcode-2.3.8.min.js"></script>
+<script src="vendor/exceljs.min.js"></script>
+<script>
+const el=id=>document.getElementById(id), form=document.querySelector('form');
+const reasons=['Penerima berpindah','Penerima tidak dikenali','Alamat tidak lengkap','Alamat salah','Penerima meninggal dunia','Enggan menerima','Tidak dituntut','Premis kosong','Lain-lain'];
+const logs=[], accounts=new Map();
+let saving=false,revision=0,exported=0,limit=10;
+function accountKey(code){
+ const key=code.trim();
+ // Only numeric identifiers may use spaces or hyphens as separators.
+ return /^[0-9][0-9 -]*[0-9]$/.test(key)?key.replace(/[ -]/g,''):key;
+}
+let db,dbVersion=0,lastId=0,pending=0,failed=false,clearing=false;
+const storageStatus=el('storageStatus');
+function storageError(error){
+ failed=true;
+ storageStatus.classList.add('error');
+ storageStatus.textContent=error.message==='conflict'
+  ?'Sejarah berubah di tab lain. Simpan salinan Excel jika perlu, kemudian muat semula halaman.'
+  :'Storan tidak tersedia atau penuh. Perubahan mungkin belum disimpan. Muat turun Excel jika ada rekod dan semak ruang peranti.';
+ el('scannerControls').disabled=true;
+ el('notice').textContent='Semak simpanan sebelum meninggalkan halaman ini.';
+ el('history').inert=true;
+ if(active)stop().catch(()=>{});
+ if(!logs.length)el('history').textContent='Sejarah tidak dapat dimuatkan.';
+ updateButtons();
+}
+function saved(){
+ storageStatus.textContent=logs.length?'✓ Tersimpan pada peranti ini':'Simpan automatik aktif';
+}
+async function startHistory(){
+ try{
+  const state=await restoreHistory();
+  db=state.db;
+  dbVersion=state.version;
+  lastId=state.lastId;
+  for(const record of state.rows){
+   logs.push(record);
+   accounts.set(accountKey(record.code),record);
+  }
+  el('scannerControls').disabled=false;
+  show();saved();
+ }catch(error){
+  // If migration was blocked, keep the old session available for export.
+  if(!db){
+   try{
+    for(const row of JSON.parse(sessionStorage.getItem('imbas-v1')||'[]'))logs.push(row);
+    if(logs.length){revision++;show()}
+   }catch{}
+  }
+  storageError(error);
+ }
+}
+function invalidateDownload(){
+ revision++;
+ const link=el('download');
+ if(link.hasAttribute('href'))URL.revokeObjectURL(link.href);
+ link.removeAttribute('href');
+ link.hidden=true;
+ el('notice').textContent='Simpan salinan Excel secara berkala untuk sandaran.';
+}
+async function changed(record,action='edit'){
+ if(failed||!db)return false;
+ invalidateDownload();
+ pending++;
+ updateButtons();
+ storageStatus.textContent='Sedang menyimpan…';
+ try{
+  await storeChange(db,dbVersion++,action,record);
+  return true;
+ }catch(error){storageError(error);return false}
+ finally{
+  pending--;
+  if(!pending&&!failed)saved();
+  updateButtons();
+ }
+}
+const clearDialog=el('clearDialog');
+el('clear').onclick=()=>{
+ el('clearCount').textContent=logs.length;
+ el('clearWord').value='';
+ el('confirmClear').disabled=true;
+ clearDialog.showModal();
+};
+el('clearWord').oninput=()=>{
+ el('confirmClear').disabled=el('clearWord').value.trim().toUpperCase()!=='PADAM';
+};
+el('cancelClear').onclick=()=>clearDialog.close();
+el('backup').onclick=()=>{
+ clearDialog.close();
+ el('save').click();
+};
+el('confirmClear').onclick=async()=>{
+ if(pending||saving||failed||clearing||!logs.length||
+    el('clearWord').value.trim().toUpperCase()!=='PADAM')return;
+ clearing=true;
+ el('confirmClear').disabled=true;
+ try{
+  if(active)await stop();
+  if(await changed(null,'clear')){
+   logs.length=0;
+   accounts.clear();
+   limit=10;
+   last='';seen=0;
+   form.reset();
+   el('message').textContent='';
+   el('notice').textContent='Semua rekod pada peranti ini telah dipadam.';
+   show();saved();
+  }
+ }catch{el('message').textContent='Hentikan kamera dan cuba lagi.'}
+ finally{clearing=false;clearDialog.close();updateButtons()}
+};
+function returnReason(record){
+ return record.reason==='Lain-lain' ? record.note?.trim()||'Lain-lain' : record.reason||'';
+}
+const removeDialog=el('removeDialog');
+let pendingRemoval=null;
+function askRemove(record){
+ pendingRemoval=record;
+ el('targetCode').textContent=record.code;
+ removeDialog.showModal();
+}
+el('cancelRemove').onclick=()=>removeDialog.close();
+removeDialog.onclose=()=>{pendingRemoval=null;el('targetCode').textContent=''};
+el('confirmRemove').onclick=async()=>{
+ const record=pendingRemoval, index=logs.indexOf(record);
+ if(index<0||clearing)return;
+ clearing=true;
+ const removed=await changed(record,'remove');
+ clearing=false;
+ removeDialog.close();
+ if(!removed)return;
+ logs.splice(index,1);
+ const key=accountKey(record.code);
+ accounts.delete(key);
+ // Old sessions may already contain multiple copies of an account.
+ const other=logs.find(item=>accountKey(item.code)===key);
+ if(other)accounts.set(key,other);
+ if(active){
+  last=record.code;seen=Date.now();
+  el('hint').textContent='Rekod dipadam • Alihkan kod';
+ }
+ el('message').textContent='Rekod dipadam.';
+ saved();
+ if(!logs.length)el('notice').textContent='Tiada rekod untuk disimpan.';
+ show();
+};
+function makeEntry(record){
+ const row=document.createElement('div'), info=document.createElement('div'), meta=document.createElement('small');
+ row.className='entry';
+ info.textContent=record.code;
+ meta.textContent=record.type+' · '+new Date(record.time).toLocaleString('ms-MY',{dateStyle:'short',timeStyle:'short'});
+ const remove=document.createElement('button');
+ remove.className='remove';
+ remove.setAttribute('aria-label','Padam rekod '+record.code);
+ remove.innerHTML='<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7m4-7v7"/></svg>Padam';
+ remove.onclick=()=>askRemove(record);
+ info.append(meta,remove);
+ const field=document.createElement('div'), select=document.createElement('select'), note=document.createElement('input');
+ select.setAttribute('aria-label','Sebab pemulangan untuk '+record.code);
+ select.add(new Option('Pilih sebab',''));
+ for(const value of reasons)select.add(new Option(value,value));
+ select.value=record.reason||'';
+ note.placeholder='Taip sebab';
+ note.setAttribute('aria-label','Sebab lain untuk '+record.code);
+ note.maxLength=500;
+ note.value=record.note||'';
+ note.hidden=select.value!=='Lain-lain';
+ const choice=document.createElement('div'), caption=document.createElement('span');
+ choice.className='choice';
+ choice.append(caption,select);
+ function reflect(){
+  caption.textContent=select.value||'Pilih sebab';
+  choice.classList.toggle('filled',Boolean(select.value));
+ }
+ reflect();
+ select.onchange=()=>{
+  reflect();
+  record.reason=select.value;
+  note.hidden=select.value!=='Lain-lain';
+  if(!note.hidden)note.focus();
+  changed(record);
+ };
+ note.oninput=()=>{record.note=note.value;changed(record)};
+ field.append(choice,note);
+ row.append(info,field);
+ return row;
+}
+function updateButtons(){
+ el('clear').hidden=!logs.length;
+ el('clear').disabled=!!pending||failed||saving||clearing;
+ el('more').hidden=logs.length<=limit;
+ el('count').textContent=logs.length;
+ el('columns').hidden=!logs.length;
+ el('save').disabled=saving||!logs.length;
+ el('save').textContent=saving?'Menyediakan fail…':'Simpan Excel ('+logs.length+')';
+}
+function show(){
+ const history=el('history');
+ history.replaceChildren(...logs.slice(0,limit).map(makeEntry));
+ if(!logs.length)history.textContent='Belum ada imbasan.';
+ updateButtons();
+}
+el('more').onclick=()=>{limit+=10;show()};
+show();
+function duplicate(record){
+ const message=el('message');
+ message.textContent='Akaun ini sudah direkod. Tiada baris baharu ditambah. ';
+ const button=document.createElement('button');
+ button.textContent='Lihat akaun';
+ button.onclick=()=>{
+  const index=logs.indexOf(record);
+  if(index>=limit){limit=index+1;show()}
+  const entry=el('history').children[index];
+  entry.scrollIntoView({block:'center'});
+  entry.querySelector('select').focus({preventScroll:true});
+ };
+ message.append(button);
+ navigator.vibrate?.([50,60,50]);
+}
+function stamp(time){
+ const d=new Date(time), pad=n=>String(n).padStart(2,'0');
+ return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())+' '+[d.getHours(),d.getMinutes(),d.getSeconds()].map(pad).join(':');
+}
+el('save').onclick=async()=>{
+ const version=revision, data=logs.slice().reverse();
+ saving=true;updateButtons();
+ const link=el('download');
+ try{
+  const book=new ExcelJS.Workbook();
+  const sheet=book.addWorksheet('Imbasan',{views:[{state:'frozen',ySplit:1}]});
+  sheet.columns=[{header:'Bil.',width:8},{header:'Tarikh dan masa',width:24},{header:'No. akaun / teks',width:36},{header:'Sebab pemulangan',width:32},{header:'Format',width:18}];
+  sheet.getColumn(3).numFmt='@';
+  sheet.getColumn(3).alignment={wrapText:true,vertical:'middle'};
+  sheet.getColumn(4).alignment={wrapText:true,vertical:'middle'};
+  data.forEach((r,i)=>{
+   const row=sheet.addRow([i+1,stamp(r.time),r.code,returnReason(r),r.type]);
+   row.getCell(4).dataValidation={
+    type:'list',allowBlank:true,showErrorMessage:false,formulae:['"'+reasons.join(',')+'"']
+   };
+  });
+  const head=sheet.getRow(1);
+  head.height=24;
+  head.eachCell(cell=>{
+   cell.font={bold:true,color:{argb:'FFFFFFFF'}};
+   cell.fill={type:'pattern',pattern:'solid',fgColor:{argb:'FF116641'}};
+  });
+  sheet.autoFilter='A1:E'+(data.length+1);
+  const bytes=await book.xlsx.writeBuffer();
+  const file=new Blob([bytes],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
+  if(link.href)URL.revokeObjectURL(link.href);
+  link.href=URL.createObjectURL(file);
+  link.download='Imbasan-'+stamp(Date.now()).replace(/[: ]/g,'-')+'.xlsx';
+  link.hidden=version!==revision;
+  exported=version;
+  el('notice').textContent=version===revision?'Fail siap dengan '+data.length+' rekod. Semak folder Muat Turun.':'Ada perubahan baharu. Tekan Simpan Excel lagi.';
+  link.click();
+ }catch{el('notice').textContent='Fail gagal disediakan. Cuba tekan Simpan Excel lagi.'}
+ finally{saving=false;updateButtons()}
+};
+window.onbeforeunload=e=>{if(pending || (failed && logs.length && revision!==exported)){e.preventDefault();e.returnValue=''}};
+function add(code,type){
+ if(!db||failed||clearing||clearDialog.open)return false;
+ if(!code.trim() || code.length>32767){
+  el('message').textContent='Tidak direkod. Masukkan teks yang tidak kosong, sehingga 32,767 aksara.';
+  return false;
+ }
+ const key=accountKey(code);
+ if(accounts.has(key)){
+  duplicate(accounts.get(key));
+  return false;
+ }
+ el('message').textContent='';
+ const record={id:++lastId,code,type,time:Date.now(),reason:''};
+ accounts.set(key,record);
+ logs.unshift(record);
+ changed(record,'add');
+ if(logs.length===1)el('history').replaceChildren();
+ el('history').prepend(makeEntry(record));
+ if(el('history').childElementCount>limit)el('history').lastElementChild.remove();
+ updateButtons();
+ navigator.vibrate?.(80);return true;
+}
+el('manual').onclick=()=>{form.hidden=!form.hidden;if(!form.hidden)el('code').focus()};
+form.onsubmit=e=>{e.preventDefault();if(add(el('code').value,'Manual'))form.reset()};
+let photoScanner,scanner,active=false,last='',seen=0;
+function read(code,result){
+ if(failed||clearing||document.querySelector('dialog[open]'))return;
+ const now=Date.now(),repeat=last===code && now-seen<1800;
+ last=code;seen=now;
+ if(!repeat){
+  const added=add(code,result?.result?.format?.formatName || 'Kod');
+  el('hint').textContent=added?'Kod dibaca • Alihkan kod':accounts.has(accountKey(code))?'Akaun sudah direkod':'Kod tidak sah';
+ }
+}
+async function stop(){
+ if(active){await scanner.stop();active=false}
+ el('action').textContent='Buka kamera';el('hint').textContent='Kamera belum aktif';el('bars').hidden=false;
+}
+const message=el('message');
+function cameraHelp(text){
+ message.textContent=text+' Tekan Ambil foto kod untuk guna kamera telefon.';
+ el('hint').textContent='Cuba Ambil foto kod';
+}
+el('camera').onclick=async()=>{
+ el('camera').disabled=true;message.textContent='';
+ let timer;
+ try{
+  if(active)return await stop();
+  if(!navigator.mediaDevices?.getUserMedia || document.featurePolicy?.allowsFeature('camera')===false)
+   return cameraHelp('Pelayar menyekat kamera langsung.');
+  if(!window.Html5Qrcode)return cameraHelp('Pembaca kod belum dimuatkan. Muat semula halaman.');
+  scanner ??= new Html5Qrcode('reader');
+  last='';seen=0;
+  el('hint').textContent='Benarkan akses kamera';
+  timer=setTimeout(()=>cameraHelp('Kamera belum bermula. Semak izin kamera Chrome.'),8000);
+  await scanner.start({facingMode:'environment'},{fps:8},read,()=>{if(Date.now()-seen>1800)el('hint').textContent='Letakkan kod dalam bingkai'});
+  active=true;el('bars').hidden=true;el('action').textContent='Hentikan kamera';
+  message.textContent='';
+ }catch(err){
+  const why=String(err);
+  cameraHelp(/denied|NotAllowed|Permission/i.test(why)?'Akses ditolak. Dalam Chrome, buka tetapan laman dan benarkan Kamera.':
+   /NotReadable|in use/i.test(why)?'Tutup aplikasi lain yang menggunakan kamera.':'Kamera langsung tidak tersedia.');
+ }finally{clearTimeout(timer);el('camera').disabled=false}
+};
+el('photo').onclick=()=>el('file').click();
+el('snap').onclick=async()=>{
+ if(active)await stop();
+ el('capture').click();
+};
+el('capture').onchange=el('file').onchange=async e=>{
+ const file=e.target.files[0];if(!file)return;
+ el('snap').disabled=el('photo').disabled=true;message.textContent='Sedang membaca foto…';
+ try{
+  if(active)await stop();
+  if(window.BarcodeDetector){
+   let bitmap;
+   try{
+    bitmap=await createImageBitmap(file);
+    const codes=await new BarcodeDetector().detect(bitmap);
+    if(codes.length>1){message.textContent='Ambil foto satu kod sahaja.';return}
+    if(codes.length===1){add(codes[0].rawValue,codes[0].format);return}
+   }catch{}finally{bitmap?.close()}
+  }
+  if(!window.Html5Qrcode){message.textContent='Pembaca kod belum tersedia. Muat semula halaman.';return}
+  photoScanner ??= new Html5Qrcode('photoReader');
+  const result=await photoScanner.scanFileV2(file,false);
+  add(result.decodedText,result.result?.format?.formatName || 'Gambar');
+ }catch{message.textContent='Kod tidak dapat dibaca. Cuba foto lebih dekat dengan seluruh kod dalam gambar.'}
+ finally{e.target.value='';el('snap').disabled=el('photo').disabled=false}
+};
+startHistory();
+</script></html>
